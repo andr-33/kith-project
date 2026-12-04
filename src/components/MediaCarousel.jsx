@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, Video } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Pause, Play, Video } from 'lucide-react';
 
 function VideoPlayer({ item, simple }) {
   const isRealVideoFile =
@@ -7,7 +7,7 @@ function VideoPlayer({ item, simple }) {
 
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const total = item.durationSeconds || 12;
+  const total = item.durationSeconds || 11;
 
   useEffect(() => {
     if (!playing || isRealVideoFile) return undefined;
@@ -25,13 +25,15 @@ function VideoPlayer({ item, simple }) {
 
   if (isRealVideoFile) {
     return (
-      <div className="bg-[#000000] rounded-2xl overflow-hidden">
+      <div className="bg-[#000000] overflow-hidden w-full h-full flex items-center justify-center">
         <video
           src={item.url}
           poster={item.posterUrl}
           controls
           playsInline
-          className="w-full max-h-[58vh] object-contain mx-auto"
+          className={`w-full object-cover ${
+            simple ? 'h-[36vh] min-h-[220px] max-h-[380px]' : 'aspect-[4/3] max-h-[500px]'
+          }`}
         />
       </div>
     );
@@ -40,106 +42,147 @@ function VideoPlayer({ item, simple }) {
   const formatSec = (sec) => `0:${String(sec).padStart(2, '0')}`;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="relative overflow-hidden rounded-2xl bg-[#000000] aspect-[4/3] border border-[#D2D2D7]">
-        <img
-          src={item.posterUrl || item.url}
-          alt={item.alt || 'Video preview'}
-          className={`w-full h-full object-cover transition-transform duration-1000 ease-out ${
-            playing ? 'scale-105' : 'scale-100'
-          }`}
-        />
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={playing ? 'Pause video' : 'Play video'}
+      onClick={() => setPlaying((p) => !p)}
+      onKeyDown={(e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          setPlaying((p) => !p);
+        }
+      }}
+      className={`relative w-full overflow-hidden bg-[#000000] cursor-pointer select-none group flex items-center justify-center ${
+        simple ? 'h-[36vh] min-h-[220px] max-h-[380px]' : 'aspect-[4/3] max-h-[500px]'
+      }`}
+    >
+      <img
+        src={item.posterUrl || item.url}
+        alt={item.alt || 'Video preview'}
+        className={`w-full h-full object-cover transition-transform duration-700 ease-out ${
+          playing ? 'scale-105' : 'scale-100 group-hover:scale-102'
+        }`}
+      />
+
+      {/* Floating center play/pause button (zero vertical space used) */}
+      <div
+        className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-200 ${
+          playing ? 'opacity-0 hover:opacity-100' : 'opacity-100'
+        }`}
+      >
+        <div className="w-16 h-16 rounded-full bg-[#000000]/65 backdrop-blur-md text-white flex items-center justify-center shadow-xl border border-white/20 transition-transform active:scale-90">
+          {playing ? (
+            <Pause className="w-7 h-7 fill-white" />
+          ) : (
+            <Play className="w-7 h-7 fill-white translate-x-0.5" />
+          )}
+        </div>
       </div>
 
-      {/* Controls sit cleanly below the visual — never placed over photos */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#F5F5F7] rounded-xl px-4 py-2.5 border border-[#D2D2D7]">
-        <button
-          type="button"
-          onClick={() => setPlaying((p) => !p)}
-          className={`inline-flex items-center gap-2 rounded-xl bg-[#0071E3] hover:bg-[#005BB5] active:scale-[0.98] text-white font-semibold px-4 transition ${
-            simple ? 'min-h-[56px] text-[20px]' : 'min-h-[44px] text-base'
-          }`}
-        >
-          {playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-          <span>{playing ? 'Pause video' : 'Play video'}</span>
-        </button>
+      {/* Discrete bottom corner duration badge */}
+      <div className="absolute bottom-2.5 right-2.5 z-10 pointer-events-none">
+        <span className="rounded-full bg-[#000000]/70 backdrop-blur-md text-white text-xs font-semibold px-2.5 py-1 inline-flex items-center gap-1.5 shadow-sm border border-white/10">
+          <Video className="w-3.5 h-3.5 text-white" />
+          <span>{playing ? `${formatSec(elapsed)} / ${formatSec(total)}` : formatSec(total)}</span>
+        </span>
+      </div>
 
-        <div className="flex items-center gap-2 text-[#000000] font-medium">
-          <Video className="w-5 h-5 text-[#5A122C]" aria-hidden="true" />
-          <span className={simple ? 'text-[20px]' : 'text-sm'}>
-            {formatSec(elapsed)} / {formatSec(total)}
-          </span>
-        </div>
-
-        <div className="w-full h-2 bg-[#D2D2D7] rounded-full overflow-hidden">
+      {/* Subtle bottom progress bar */}
+      {playing && (
+        <div className="absolute bottom-0 inset-x-0 h-1 bg-white/30 overflow-hidden">
           <div
             className="h-full bg-[#0071E3] transition-all duration-300"
             style={{ width: `${Math.round((elapsed / total) * 100)}%` }}
           />
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
 export default function MediaCarousel({ media = [], simple = false }) {
   const [index, setIndex] = useState(0);
+  const scrollRef = useRef(null);
 
   if (!media.length) return null;
-
-  const safeIndex = Math.min(index, media.length - 1);
-  const current = media[safeIndex];
   const hasMany = media.length > 1;
 
+  function handleScroll(e) {
+    const el = e.currentTarget;
+    const width = el.offsetWidth;
+    if (width > 0) {
+      const nextIdx = Math.round(el.scrollLeft / width);
+      if (nextIdx !== index) {
+        setIndex(nextIdx);
+      }
+    }
+  }
+
+  function scrollToIndex(targetIdx) {
+    const el = scrollRef.current;
+    if (el) {
+      el.scrollTo({ left: targetIdx * el.offsetWidth, behavior: 'smooth' });
+      setIndex(targetIdx);
+    }
+  }
+
   return (
-    <div className="flex flex-col gap-3">
-      {current.kind === 'video' ? (
-        <VideoPlayer item={current} simple={simple} />
-      ) : (
-        <div className="overflow-hidden rounded-2xl bg-[#F5F5F7] border border-[#D2D2D7]">
-          <img
-            src={current.url}
-            alt={current.alt || 'Shared family photo'}
-            className={`w-full object-cover ${
-              simple ? 'h-[36vh] min-h-[240px] max-h-[400px]' : 'aspect-[4/3] max-h-[520px]'
-            }`}
-          />
-        </div>
-      )}
+    <div className="flex flex-col gap-1.5">
+      {/* Horizontal Swipe Snap Track */}
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-2xl border border-[#D2D2D7] bg-[#F5F5F7]"
+      >
+        {media.map((item, i) => (
+          <div
+            key={item.id || i}
+            className="w-full shrink-0 snap-center overflow-hidden flex items-center justify-center"
+          >
+            {item.kind === 'video' ? (
+              <div className="w-full">
+                <VideoPlayer item={item} simple={simple} />
+              </div>
+            ) : (
+              <img
+                src={item.url}
+                alt={item.alt || 'Shared family photo'}
+                className={`w-full object-cover select-none ${
+                  simple ? 'h-[36vh] min-h-[220px] max-h-[380px]' : 'aspect-[4/3] max-h-[500px]'
+                }`}
+                loading={i === 0 ? 'eager' : 'lazy'}
+              />
+            )}
+          </div>
+        ))}
+      </div>
 
+      {/* Minimal Dots Indicator (saves ~50px of vertical space on mobile) */}
       {hasMany && (
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <button
-            type="button"
-            onClick={() => setIndex((i) => Math.max(0, i - 1))}
-            disabled={safeIndex === 0}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D2D2D7] bg-[#FFFFFF] text-[#000000] font-semibold px-4 disabled:opacity-40 hover:bg-[#F5F5F7] active:scale-[0.98] transition ${
-              simple ? 'min-h-[56px] text-[19px] flex-1' : 'min-h-[44px] text-sm'
-            }`}
-          >
-            <ChevronLeft className="w-5 h-5" />
-            <span>Previous</span>
-          </button>
-
-          <span
-            className={`font-semibold text-[#000000] px-2 ${
-              simple ? 'text-[20px]' : 'text-sm'
-            }`}
-          >
-            {safeIndex + 1} of {media.length}
-          </span>
-
-          <button
-            type="button"
-            onClick={() => setIndex((i) => Math.min(media.length - 1, i + 1))}
-            disabled={safeIndex === media.length - 1}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D2D2D7] bg-[#FFFFFF] text-[#000000] font-semibold px-4 disabled:opacity-40 hover:bg-[#F5F5F7] active:scale-[0.98] transition ${
-              simple ? 'min-h-[56px] text-[19px] flex-1' : 'min-h-[44px] text-sm'
-            }`}
-          >
-            <span>Next</span>
-            <ChevronRight className="w-5 h-5" />
-          </button>
+        <div
+          role="tablist"
+          aria-label="Photo carousel pagination"
+          className="flex items-center justify-center gap-1.5 py-1"
+        >
+          {media.map((_, i) => {
+            const active = i === index;
+            return (
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={`Photo ${i + 1} of ${media.length}`}
+                onClick={() => scrollToIndex(i)}
+                className={`transition-all duration-200 rounded-full ${
+                  active
+                    ? 'w-4 h-1.5 bg-[#0071E3]'
+                    : 'w-1.5 h-1.5 bg-[#D2D2D7] hover:bg-[#86868B]'
+                }`}
+              />
+            );
+          })}
         </div>
       )}
     </div>

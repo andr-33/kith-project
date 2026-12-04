@@ -29,7 +29,7 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Comments"
+      aria-label="Notes"
       className="fixed inset-0 z-50 bg-[#000000]/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
       <div className="bg-[#FFFFFF] w-full sm:max-w-xl h-[92vh] sm:h-auto sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl border border-[#D2D2D7] flex flex-col overflow-hidden shadow-2xl">
@@ -38,16 +38,15 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className={`inline-flex items-center gap-2 rounded-xl border border-[#D2D2D7] bg-[#F5F5F7] text-[#000000] font-semibold px-4 hover:bg-[#E8E8ED] ${
-              simple ? 'min-h-[56px] text-[20px]' : 'min-h-[44px] text-sm'
+            className={`inline-flex items-center h-[44px] rounded-xl border border-[#D2D2D7] bg-[#F5F5F7] text-[#000000] font-semibold px-4 hover:bg-[#E8E8ED] ${
+              simple ? 'text-[20px]' : 'text-sm'
             }`}
           >
             <ArrowLeft className="w-5 h-5" />
-            <span>Back to post</span>
           </button>
 
           <h2 className={`font-bold text-[#000000] ${simple ? 'text-[24px]' : 'text-lg'}`}>
-            Comments ({postComments.length})
+            Notes ({postComments.length})
           </h2>
         </div>
 
@@ -56,7 +55,7 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
           {postComments.length === 0 ? (
             <div className="bg-[#FFFFFF] rounded-2xl border border-[#D2D2D7] p-6 text-center">
               <p className={`text-[#000000] font-medium ${simple ? 'text-[20px]' : 'text-base'}`}>
-                No comments yet. Write the first note!
+                No notes yet. Write the first note!
               </p>
             </div>
           ) : (
@@ -70,7 +69,7 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
                   key={comment.id}
                   className="bg-[#FFFFFF] rounded-2xl border border-[#D2D2D7] p-4 flex flex-col gap-2"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
                       <Avatar user={author} size={simple ? 'md' : 'sm'} />
                       <div>
@@ -87,12 +86,11 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
                       <button
                         type="button"
                         onClick={() => deleteComment(comment.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-xl border border-[#D2D2D7] px-3 text-[#5A122C] font-semibold hover:bg-[#FDF2F4] ${
-                          simple ? 'min-h-[56px] text-[18px]' : 'min-h-[38px] text-xs'
+                        className={`inline-flex items-center rounded-xl border border-[#D2D2D7] h-[38px] px-3 text-[#5A122C] font-semibold hover:bg-[#FDF2F4] ${
+                          simple ? 'text-[18px]' : 'text-xs'
                         }`}
                       >
                         <Trash2 className="w-4 h-4" />
-                        <span>Delete</span>
                       </button>
                     )}
                   </div>
@@ -121,7 +119,7 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
 
           <label className="block">
             <span className={`block font-semibold text-[#000000] mb-1.5 ${simple ? 'text-[20px]' : 'text-sm'}`}>
-              Write a comment
+              Write a note
             </span>
             <textarea
               rows={2}
@@ -148,7 +146,7 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
               }`}
             >
               <Send className="w-4 h-4" />
-              <span>{sending ? 'Sending...' : 'Send comment'}</span>
+              <span>{sending ? 'Sending...' : 'Send note'}</span>
             </button>
           </div>
         </form>
