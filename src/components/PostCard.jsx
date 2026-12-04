@@ -10,7 +10,6 @@ export default function PostCard({ post, onOpenComments }) {
   const {
     users,
     currentUser,
-    comments,
     editPostCaption,
     deletePost,
     togglePostHidden,
@@ -26,9 +25,6 @@ export default function PostCard({ post, onOpenComments }) {
   const isAuthor = post.author_id === currentUser?.id;
   const isAdmin = currentUser?.role === 'admin';
   const postIsNew = isPostNew(post, currentUser?.last_seen_at);
-  const commentCount = comments.filter(
-    (c) => c.post_id === post.id && !c.hidden,
-  ).length;
 
   function startEdit() {
     setIsEditing(true);
@@ -217,21 +213,17 @@ export default function PostCard({ post, onOpenComments }) {
         </p>
       )}
 
-      {/* Single Reaction Button with Floating Emoji Pill */}
-      <ReactionBar post={post} simple />
-
-      {/* Full-width, bold Blue Comment Button from Simple Mode */}
-      <div className="pt-1">
+      {/* Action Row: 1/3 Reaction, 2/3 Leave a note (56px touch targets) */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-0.5">
+        <ReactionBar post={post} />
         <button
           type="button"
           onClick={() => onOpenComments?.(post.id)}
-          className="w-full min-h-[56px] rounded-2xl bg-[#0071E3] hover:bg-[#005BB5] active:scale-[0.98] text-white font-bold text-[20px] inline-flex items-center justify-center gap-2.5 transition shadow-xs"
+          className="col-span-2 w-full min-h-[56px] px-3 rounded-2xl bg-[#0071E3] hover:bg-[#005BB5] active:scale-[0.98] text-white font-bold text-[18px] sm:text-[19px] inline-flex items-center justify-center gap-2 transition shadow-xs"
         >
-          <MessageCircle className="w-6 h-6" />
-          <span>
-            {commentCount === 0
-              ? 'Write a comment'
-              : `Comments (${commentCount})`}
+          <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
+          <span className="truncate">
+            Leave a note
           </span>
         </button>
       </div>

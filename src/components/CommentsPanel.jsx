@@ -29,7 +29,7 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Comments"
+      aria-label="Notes"
       className="fixed inset-0 z-50 bg-[#000000]/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
       <div className="bg-[#FFFFFF] w-full sm:max-w-xl h-[92vh] sm:h-auto sm:max-h-[85vh] rounded-t-3xl sm:rounded-3xl border border-[#D2D2D7] flex flex-col overflow-hidden shadow-2xl">
@@ -46,7 +46,7 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
           </button>
 
           <h2 className={`font-bold text-[#000000] ${simple ? 'text-[24px]' : 'text-lg'}`}>
-            Comments ({postComments.length})
+            Notes ({postComments.length})
           </h2>
         </div>
 
@@ -55,7 +55,7 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
           {postComments.length === 0 ? (
             <div className="bg-[#FFFFFF] rounded-2xl border border-[#D2D2D7] p-6 text-center">
               <p className={`text-[#000000] font-medium ${simple ? 'text-[20px]' : 'text-base'}`}>
-                No comments yet. Write the first note!
+                No notes yet. Write the first note!
               </p>
             </div>
           ) : (
@@ -119,7 +119,7 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
 
           <label className="block">
             <span className={`block font-semibold text-[#000000] mb-1.5 ${simple ? 'text-[20px]' : 'text-sm'}`}>
-              Write a comment
+              Write a note
             </span>
             <textarea
               rows={2}
@@ -146,7 +146,7 @@ export default function CommentsPanel({ post, simple = false, onClose }) {
               }`}
             >
               <Send className="w-4 h-4" />
-              <span>{sending ? 'Sending...' : 'Send comment'}</span>
+              <span>{sending ? 'Sending...' : 'Send note'}</span>
             </button>
           </div>
         </form>
